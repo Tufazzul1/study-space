@@ -1,58 +1,77 @@
 # Study Space — AI & Developer Context
 
 > Last Updated: 2026-12-03  
-> Current Phase: Phase 1 — Step 1.2 Dummy Data & Client State complete (ready for Step 1.3: Reusable UI, Layouts & Routing)
+> Current Phase: Phase 2A — Public Landing Page complete (ready for Phase 2B: Login & Sign Up UI, Route Guards, and Per-User Data Isolation)
 
 ## 1. Project Overview
 
-**Study Space** is a student productivity and study management web application. It helps students organize their subjects, manage study tasks, track live or logged study sessions, monitor progress with analytics charts, plan schedules on a calendar, and manage their profile and preferences.
+**Study Space** is a student productivity and study management web application with **two separate experiences**:
 
-## 2. Development Strategy (Frontend-First)
+1. **Public Website (Before Login):** Modern SaaS landing page, Login, and Sign Up pages for visitors.
+2. **Authenticated Student Workspace (After Login):** Protected student workspace featuring a **dark navy sidebar** dashboard with AI Study Recommendations, Priority Tasks, Study Session Timer, Subject Progress Cards, Tasks Progress, and Study Streak, plus dedicated management pages.
 
-We follow a strict **7-phase frontend-first** strategy:
+## 2. Updated Development Strategy (Frontend-First)
 
-1. **Phase 1:** Complete the frontend UI using realistic dummy data. *(Current)*
-2. **Phase 2:** Complete all frontend pages, components, routing, and responsive design (desktop, tablet, mobile).
-3. **Phase 3:** Develop the Node.js and Express backend. *(Do NOT start yet)*
-4. **Phase 4:** Implement JWT authentication. *(Do NOT start yet)*
-5. **Phase 5:** Connect MongoDB. *(Do NOT start yet)*
-6. **Phase 6:** Integrate frontend with backend APIs. *(Do NOT start yet)*
-7. **Phase 7:** Test and deploy the complete application.
-
-**Important Rules:**
-- **No backend code, database setup, or MongoDB connection** during Phases 1–2.
-- All data during Phases 1–2 lives in structured dummy data files and client-side state (with optional `localStorage` persistence where helpful for interactive UI testing), wrapped behind clean service/hook abstractions so Phase 6 API integration with Axios requires minimal component changes.
-- Communicate in **simple English** and explain implementations clearly.
+1. **Phase 1 (Completed):** Vite + React (JS) + Tailwind CSS + Router setup, utility helpers, dummy datasets, and base contexts (`AuthContext`, `StudyDataContext`).
+2. **Phase 2A — Public Website:** Reusable common components, public navbar & footer, and full responsive Landing Page (`/`) — Home, About, Features, CTA.
+3. **Phase 2B — Auth UI & Route Guards:** Login (`/login`) and Sign Up (`/register`) UI, `ProtectedRoute` / `PublicOnlyRoute` redirects, and **per-user isolated data** in `StudyDataContext` (namespaced by user ID/UID).
+4. **Phase 2C — Firebase Auth Preparation & Connection *(Wait for user approval before connecting Firebase)*:** Wire Firebase Authentication (Email/Password Sign Up, Login, Logout, `onAuthStateChanged`) via a clean service layer (`src/services/firebase.js` & `authService.js`).
+5. **Phase 2D — Authenticated Dashboard & Workspace Pages:**
+   - Dark navy sidebar layout (`AppLayout`, `Sidebar`, `Topbar`, mobile drawer)
+   - Student Dashboard (`/dashboard`) with AI Study Recommendations, Priority Tasks, Study Session Timer, Subject Progress Cards, Tasks Progress, and Study Streak
+   - Remaining workspace pages: Subjects, Tasks, Study Sessions, Progress Analytics (Recharts), Calendar & Scheduling, Profile & Settings
+6. **Phase 3 — Node.js & Express Backend:** REST APIs *(Do NOT start yet)*.
+7. **Phase 4 — Backend Auth Verification:** Verify Firebase ID tokens in Express middleware (`firebase-admin`) so backend routes identify the authenticated student *(Do NOT start yet)*.
+8. **Phase 5 — MongoDB Database:** Store all user-specific application data in MongoDB scoped by `firebaseUid` *(Do NOT start yet; **NO Firestore** unless explicitly approved)*.
+9. **Phase 6 — Frontend-Backend Integration:** Connect React services to Express APIs using Axios + Firebase ID token headers.
+10. **Phase 7 — Testing & Deployment.**
 
 ## 3. Technology Stack (Frontend)
 
 - **Framework:** React.js (`^19.3.1`, JavaScript `.jsx`)
 - **Build Tool:** Vite (`^8.4.0`)
-- **Styling:** Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite` plugin, configured in `frontend/vite.config.js` and `frontend/src/index.css`)
+- **Styling:** Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`)
 - **Routing:** React Router DOM (`react-router-dom`)
-- **HTTP Client:** Axios (install when needed, e.g., when preparing API service stubs or Phase 6)
-- **Charts:** Recharts (for Progress Analytics & Dashboard charts)
+- **Authentication (Planned for Phase 2C):** Firebase Authentication (`firebase/auth`, Email & Password) — **wait for user approval before installing/connecting**
+- **HTTP Client:** Axios (install when needed for API integration)
+- **Charts:** Recharts (install when needed for Progress Analytics)
 - **Icons:** `lucide-react`
-- **Linter:** `oxlint` (included via Vite template)
+- **Linter:** `oxlint`
 
-## 4. Planned Frontend Architecture
+## 4. Updated Authentication & Data Isolation Architecture
 
-- **UI Layer (`pages/`, `components/`):** Presentational and container components styled with Tailwind CSS.
-- **Routing Layer (`routes/`):** Public routes (`/`, `/login`, `/register`) and app shell routes (`/dashboard`, `/subjects`, `/tasks`, `/sessions`, `/analytics`, `/calendar`, `/profile`).
-- **State & Context Layer (`context/`, `hooks/`):** React Context + custom hooks (`AuthContext` / `useAuth` for simulated login/register/logout/demo login/profile updates, and `StudyDataContext` / `useStudyData` for subjects, tasks, sessions, and calendar events CRUD with `localStorage` persistence). Context objects are kept in `src/context/contexts.js` for Vite Fast Refresh compatibility.
-- **Data & Service Layer (`data/`, `services/`):** Realistic dummy datasets in `src/data/` and service functions in `src/services/` that return Promises/mock responses cleanly. In Phase 6, these service functions will swap to Axios calls without rewriting UI components.
+### Authentication Flow
+- **Identity Provider:** Firebase Authentication (`Email/Password` Sign Up, Login, Logout).
+- **Route Protection:**
+  - `ProtectedRoute`: Checks `isAuthenticated` (and auth loading state). Unauthenticated users visiting `/dashboard`, `/subjects`, `/tasks`, `/sessions`, `/analytics`, `/calendar`, or `/profile` are redirected to `/login`.
+  - `PublicOnlyRoute`: Authenticated users visiting `/login` or `/register` (and optionally `/`) are redirected to `/dashboard`.
+
+### Per-User Data Isolation (Critical Rule)
+- **Never mix data between users.**
+- Every data record (`subjects`, `tasks`, `sessions`, `events`, `preferences`) belongs to a specific `userId` (`uid`).
+- **During Frontend Testing (`localStorage`):**
+  - Keys are scoped per user: `studyspace_data_<userId>_subjects`, `studyspace_data_<userId>_tasks`, `studyspace_data_<userId>_sessions`, `studyspace_data_<userId>_events`.
+  - The Demo Student (`stu-1`) loads rich sample data; newly signed-up users start with clean user-specific storage (optionally with an empty state or starter template) and never see another student's data.
+  - Switching accounts or logging out clears the active in-memory user state immediately.
+- **During Backend Integration (Future):**
+  - Frontend sends the Firebase Auth ID Token in `Authorization: Bearer <token>`.
+  - Express verifies the token and filters/writes all MongoDB documents by `req.user.uid` (`firebaseUid`).
+  - **Do NOT use Firestore** unless explicitly approved by the user.
 
 ## 5. UI Design System Summary
 
-- **Style:** Clean, calm, modern academic workspace (inspired by Notion / Linear / modern ed-tech dashboards).
-- **Color Palette:**
-  - Primary Brand: Indigo (`#4F46E5` / `indigo-600`) for primary actions and active states
-  - Secondary Accent: Teal/Emerald (`#0D9488` / `#10B981`) for completed tasks & streaks
-  - Warning / Priority: Amber (`#F59E0B`) & Rose (`#EF4444`) for deadlines and high priority
-  - Neutrals: Slate (`slate-50` background, `white` cards, `slate-200` borders, `slate-900` headings, `slate-600` body text)
-- **Typography:** `Inter` (UI & body) + `Plus Jakarta Sans` (display headings) + `JetBrains Mono` / tabular numerals for timers and metrics.
-- **Layout:** Sticky top navbar on public landing page; collapsible left sidebar + top header bar + responsive mobile drawer/bottom nav inside the authenticated app shell.
-- **Responsive Breakpoints:** Mobile-first (`sm: 640px`, `md: 768px`, `lg: 1024px`, `xl: 1280px`).
+### Public Website (Light SaaS Aesthetic)
+- Clean white & soft slate surfaces (`#FFFFFF`, `#F8FAFC`), crisp typography (`Plus Jakarta Sans` + `Inter`), Indigo (`#4F46E5`) primary accents, Emerald/Teal (`#10B981`) secondary highlights, modern SaaS hero illustration, feature cards, and spacious responsive sections.
+
+### Authenticated Student Dashboard (Dark Navy Sidebar Aesthetic)
+- **Sidebar:** Dark navy (`#0F172A` / `#1E293B` slate-900/navy) with crisp white/slate-300 navigation items, active indigo/blue pill highlight, student mini-profile, and Logout button.
+- **Main Content Canvas:** Soft light slate (`#F8FAFC`) with crisp white cards, subtle borders (`slate-200`), and color-coded subject/priority accents.
+- **Dashboard Modules:**
+  - AI Study Recommendations card (smart mock study suggestions based on user's pending tasks & upcoming exams)
+  - Priority Tasks widget
+  - Quick / Live Study Session Timer
+  - Subject Progress Cards
+  - Tasks Progress & Study Streak tracker
 
 ## 6. Planned Folder Structure
 
@@ -61,24 +80,25 @@ Study_Space/
 ├── AI_CONTEXT.md
 ├── TASKS.md
 ├── CHANGELOG.md
-└── frontend/                  # Vite + React frontend app (initialized in Step 1.1)
-    ├── index.html             # Loads Inter & Plus Jakarta Sans fonts
+└── frontend/
+    ├── index.html
     ├── package.json
-    ├── vite.config.js         # Configured with @vitejs/plugin-react and @tailwindcss/vite
+    ├── vite.config.js
     └── src/
         ├── main.jsx
         ├── App.jsx
         ├── index.css
         ├── assets/
         ├── components/
-        │   ├── common/        # Button, Card, Badge, Modal, Input, EmptyState, Avatar
-        │   ├── layout/        # AppLayout, Sidebar, Topbar, PublicNavbar, Footer
-        │   ├── landing/       # Hero, Features, HowItWorks, Testimonials, CTA
-        │   ├── dashboard/     # StatCard, TodayTasks, RecentSessions, WeeklyGoalCard
+        │   ├── common/        # BrandLogo, Button, Badge, SectionHeader (+ Card, Modal, Input, etc. next)
+        │   ├── layout/        # PublicNavbar, Footer (+ AppLayout, DarkSidebar, Topbar later)
+        │   ├── landing/       # HeroSection, HeroIllustration, AboutSection, FeaturesSection, HowItWorksSection, CTASection
+        │   ├── dashboard/     # AIRecommendationsCard, PriorityTasksCard, QuickTimerCard,
+        │   │                  # SubjectProgressGrid, StreakProgressCard
         │   ├── subjects/      # SubjectCard, SubjectFormModal
         │   ├── tasks/         # TaskItem, TaskFilters, TaskFormModal
         │   ├── sessions/      # StudyTimer, SessionLogList, LogSessionModal
-        │   ├── analytics/     # StudyHoursChart, SubjectBreakdownChart, StreakCalendar
+        │   ├── analytics/     # StudyHoursChart, SubjectBreakdownChart
         │   └── calendar/      # CalendarGrid, EventList, ScheduleModal
         ├── context/           # contexts.js, AuthContext.jsx, StudyDataContext.jsx
         ├── data/              # mockStudents, mockSubjects, mockTasks, mockSessions, mockEvents
@@ -87,13 +107,13 @@ Study_Space/
         │   ├── public/        # LandingPage, LoginPage, RegisterPage
         │   └── app/           # DashboardPage, SubjectsPage, TasksPage, SessionsPage,
         │                      # AnalyticsPage, CalendarPage, ProfileSettingsPage
-        ├── routes/            # AppRoutes.jsx
-        ├── services/          # mockApi.js, subjectService.js, taskService.js, etc.
+        ├── routes/            # AppRoutes.jsx, ProtectedRoute.jsx, PublicOnlyRoute.jsx
+        ├── services/          # firebase.js (future), authService.js, studyApi.js (future)
         └── utils/             # storage.js, dateUtils.js, formatTime.js, validators.js
 ```
 
 ## 7. Documentation Maintenance Protocol
 
 - Update `TASKS.md` whenever a task starts or finishes.
-- Update `CHANGELOG.md` for every meaningful milestone or feature added.
-- Update `AI_CONTEXT.md` whenever architecture, routes, data shapes, or conventions evolve.
+- Update `CHANGELOG.md` for every meaningful milestone or requirement update.
+- Update `AI_CONTEXT.md` whenever architecture, routes, auth strategy, or data isolation rules evolve.

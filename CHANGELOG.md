@@ -4,6 +4,28 @@ All notable changes to the **Study Space** project will be documented in this fi
 
 ## [Unreleased]
 
+### Added — 2026-12-03 (Phase 2A: Public Landing Page)
+- Added subtle ambient float animations in `frontend/src/index.css`.
+- Built reusable common UI components in `frontend/src/components/common/`:
+  - `BrandLogo.jsx`, `Button.jsx`, `Badge.jsx`, `SectionHeader.jsx`.
+- Built responsive public layout components in `frontend/src/components/layout/`:
+  - `PublicNavbar.jsx` (sticky blur navbar with logo, Home, About, Features, How It Works, Login, Sign Up, and mobile drawer menu).
+  - `Footer.jsx` (brand info, explore links, study tools links, account links, and copyright).
+- Built SaaS Landing Page sections in `frontend/src/components/landing/`:
+  - `HeroSection.jsx` & `HeroIllustration.jsx` (workspace preview illustration with floating Pomodoro timer & streak chips).
+  - `AboutSection.jsx`, `FeaturesSection.jsx` (6 feature cards with hover effects), `HowItWorksSection.jsx` (3-step guide), and `CTASection.jsx`.
+- Created `LandingPage.jsx` (`frontend/src/pages/public/LandingPage.jsx`) and `AppRoutes.jsx` (`frontend/src/routes/AppRoutes.jsx`) with `/` plus placeholder `/login` and `/register` navigation routes.
+- Updated `frontend/src/App.jsx` to render `<AppRoutes />`.
+- Verified `oxlint` (0 warnings, 0 errors across 32 files) and `vite build` pass cleanly.
+
+### Changed — 2026-12-03 (Requirements & Architecture Update)
+- Split the application plan into two clear experiences:
+  1. **Public Website (Before Login):** SaaS Landing Page (Navbar, Hero with illustration, About, Features, CTA, Footer), Login, and Sign Up.
+  2. **Student Dashboard (After Login):** Dark navy sidebar workspace with AI Study Recommendations, Priority Tasks, Study Session Timer, Subject Progress Cards, Tasks Progress, and Study Streak.
+- Updated Authentication strategy to **Firebase Authentication** (Email & Password Sign Up, Login, Logout, protected/public route redirects), keeping Firebase integration paused until user approval.
+- Updated Data Isolation architecture so every user has strictly separate subjects, tasks, study sessions, calendar events, and progress (`studyspace_data_<userId>_*` in frontend testing, and `firebaseUid`-scoped MongoDB collections in the future Express backend; **no Firestore**).
+- Reordered `TASKS.md` and `AI_CONTEXT.md` to build: Public Landing Page -> Login & Sign Up UI + Route Guards + Per-User Isolation -> Firebase Auth (after approval) -> Authenticated Dashboard & Workspace Pages.
+
 ### Added — 2026-12-03 (Step 2: Dummy Data & Client State)
 - Created utility helpers in `frontend/src/utils/`:
   - `storage.js` (safe JSON `localStorage` read/write/remove)
