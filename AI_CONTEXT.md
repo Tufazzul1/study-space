@@ -1,7 +1,7 @@
 # Study Space — AI & Developer Context
 
 > Last Updated: 2026-12-03  
-> Current Phase: Phase 2A — Public Landing Page complete (ready for Phase 2B: Login & Sign Up UI, Route Guards, and Per-User Data Isolation)
+> Current Phase: Phase 2D (Part 1) — Authenticated AppLayout, Student Dashboard, Subjects, and Tasks complete (Calendar & Study Streak / Weekly Summary reserved for teammate; Firebase Auth awaiting future approval)
 
 ## 1. Project Overview
 
@@ -90,26 +90,26 @@ Study_Space/
         ├── index.css
         ├── assets/
         ├── components/
-        │   ├── common/        # BrandLogo, Button, Badge, SectionHeader (+ Card, Modal, Input, etc. next)
-        │   ├── layout/        # PublicNavbar, Footer (+ AppLayout, DarkSidebar, Topbar later)
+        │   ├── common/        # BrandLogo, Button, Badge, SectionHeader, FormInput, FormSelect, Alert,
+        │   │                  # Card, ProgressBar, Modal, ConfirmDialog, EmptyState, Avatar
+        │   ├── layout/        # PublicNavbar, Footer, AuthLayout, AppLayout, DarkSidebar, Topbar
         │   ├── landing/       # HeroSection, HeroIllustration, AboutSection, FeaturesSection, HowItWorksSection, CTASection
-        │   ├── dashboard/     # AIRecommendationsCard, PriorityTasksCard, QuickTimerCard,
-        │   │                  # SubjectProgressGrid, StreakProgressCard
+        │   ├── dashboard/     # StatCard, PriorityTasksCard, SubjectsOverviewCard, QuickTimerCard
+        │   │                  # (Study Streak & Weekly Summary reserved for teammate)
         │   ├── subjects/      # SubjectCard, SubjectFormModal
         │   ├── tasks/         # TaskItem, TaskFilters, TaskFormModal
-        │   ├── sessions/      # StudyTimer, SessionLogList, LogSessionModal
-        │   ├── analytics/     # StudyHoursChart, SubjectBreakdownChart
-        │   └── calendar/      # CalendarGrid, EventList, ScheduleModal
+        │   ├── sessions/      # (Upcoming: StudyTimer, SessionLogList, LogSessionModal)
+        │   ├── analytics/     # (Reserved / Upcoming)
+        │   └── calendar/      # (Assigned to teammate)
         ├── context/           # contexts.js, AuthContext.jsx, StudyDataContext.jsx
         ├── data/              # mockStudents, mockSubjects, mockTasks, mockSessions, mockEvents
         ├── hooks/             # useAuth.js, useStudyData.js
         ├── pages/
         │   ├── public/        # LandingPage, LoginPage, RegisterPage
-        │   └── app/           # DashboardPage, SubjectsPage, TasksPage, SessionsPage,
-        │                      # AnalyticsPage, CalendarPage, ProfileSettingsPage
+        │   └── app/           # DashboardPage, SubjectsPage, TasksPage (+ placeholders in AppRoutes)
         ├── routes/            # AppRoutes.jsx, ProtectedRoute.jsx, PublicOnlyRoute.jsx
         ├── services/          # firebase.js (future), authService.js, studyApi.js (future)
-        └── utils/             # storage.js, dateUtils.js, formatTime.js, validators.js
+        └── utils/             # storage.js, dateUtils.js, formatTime.js, validators.js, subjectColors.js
 ```
 
 ## 7. Documentation Maintenance Protocol

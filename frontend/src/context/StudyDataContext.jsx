@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { StudyDataContext } from './contexts'
-import { mockEvents, mockSessions, mockSubjects, mockTasks } from '../data'
+import {
+  DEMO_STUDENT,
+  mockEvents,
+  mockSessions,
+  mockSubjects,
+  mockTasks,
+} from '../data'
+import { useAuth } from '../hooks/useAuth'
 import { getTodayISO } from '../utils/dateUtils'
 import { loadFromStorage, saveToStorage } from '../utils/storage'
-
-const STORAGE_KEYS = {
-  SUBJECTS: 'studyspace_subjects',
-  TASKS: 'studyspace_tasks',
-  SESSIONS: 'studyspace_sessions',
-  EVENTS: 'studyspace_events',
-}
 
 const COLOR_HEX_MAP = {
   indigo: '#4F46E5',
@@ -20,35 +20,88 @@ const COLOR_HEX_MAP = {
   violet: '#8B5CF6',
 }
 
+function getUserStorageKeys(userId) {
+  const prefix = `studyspace_data_${userId}`
+  return {
+    SUBJECTS: `${prefix}_subjects`,
+    TASKS: `${prefix}_tasks`,
+    SESSIONS: `${prefix}_sessions`,
+    EVENTS: `${prefix}_events`,
+  }
+}
+
+function getDefaultDataForUser(userId) {
+  if (userId === DEMO_STUDENT.id) {
+    return {
+      subjects: mockSubjects,
+      tasks: mockTasks,
+      sessions: mockSessions,
+      events: mockEvents,
+    }
+  }
+  return {
+    subjects: [],
+    tasks: [],
+    sessions: [],
+    events: [],
+  }
+}
+
+function loadUserWorkspace(userId) {
+  if (!userId) {
+    return {
+      ownerId: null,
+      subjects: [],
+      tasks: [],
+      sessions: [],
+      events: [],
+    }
+  }
+
+  const keys = getUserStorageKeys(userId)
+  const defaults = getDefaultDataForUser(userId)
+
+  return {
+    ownerId: userId,
+    subjects: loadFromStorage(keys.SUBJECTS, defaults.subjects),
+    tasks: loadFromStorage(keys.TASKS, defaults.tasks),
+    sessions: loadFromStorage(keys.SESSIONS, defaults.sessions),
+    events: loadFromStorage(keys.EVENTS, defaults.events),
+  }
+}
+
 export function StudyDataProvider({ children }) {
-  const [subjects, setSubjects] = useState(() =>
-    loadFromStorage(STORAGE_KEYS.SUBJECTS, mockSubjects),
+  const { user } = useAuth()
+  const activeUserId = user?.id || null
+
+  return (
+    <ScopedStudyDataProvider
+      key={activeUserId || 'guest'}
+      activeUserId={activeUserId}
+    >
+      {children}
+    </ScopedStudyDataProvider>
   )
-  const [tasks, setTasks] = useState(() =>
-    loadFromStorage(STORAGE_KEYS.TASKS, mockTasks),
-  )
-  const [sessions, setSessions] = useState(() =>
-    loadFromStorage(STORAGE_KEYS.SESSIONS, mockSessions),
-  )
-  const [events, setEvents] = useState(() =>
-    loadFromStorage(STORAGE_KEYS.EVENTS, mockEvents),
+}
+
+function ScopedStudyDataProvider({ activeUserId, children }) {
+  const [workspace, setWorkspace] = useState(() =>
+    loadUserWorkspace(activeUserId),
   )
 
+  // Persist workspace strictly under the active user's scoped keys
   useEffect(() => {
-    saveToStorage(STORAGE_KEYS.SUBJECTS, subjects)
-  }, [subjects])
+    if (!workspace.ownerId) {
+      return
+    }
+    const keys = getUserStorageKeys(workspace.ownerId)
+    saveToStorage(keys.SUBJECTS, workspace.subjects)
+    saveToStorage(keys.TASKS, workspace.tasks)
+    saveToStorage(keys.SESSIONS, workspace.sessions)
+    saveToStorage(keys.EVENTS, workspace.events)
+  }, [workspace])
 
-  useEffect(() => {
-    saveToStorage(STORAGE_KEYS.TASKS, tasks)
-  }, [tasks])
-
-  useEffect(() => {
-    saveToStorage(STORAGE_KEYS.SESSIONS, sessions)
-  }, [sessions])
-
-  useEffect(() => {
-    saveToStorage(STORAGE_KEYS.EVENTS, events)
-  }, [events])
+  const { subjects, tasks, sessions, events } = workspace
 
   // --- Subject CRUD ---
   const addSubject = useCallback((subjectInput) => {
@@ -68,13 +121,17 @@ export function StudyDataProvider({ children }) {
       description: subjectInput.description?.trim() || '',
     }
 
-    setSubjects((prev) => [newSubject, ...prev])
+    setWorkspace((prev) => ({
+      ...prev,
+      subjects: [newSubject, ...prev.subjects],
+    }))
     return newSubject
   }, [])
 
   const updateSubject = useCallback((subjectId, updates) => {
-    setSubjects((prev) =>
-      prev.map((subject) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      subjects: prev.subjects.map((subject) => {
         if (subject.id !== subjectId) return subject
         const nextColor = updates.color || subject.color
         return {
@@ -84,18 +141,19 @@ export function StudyDataProvider({ children }) {
           hexColor: updates.hexColor || COLOR_HEX_MAP[nextColor] || subject.hexColor,
         }
       }),
-    )
+    }))
   }, [])
 
   const deleteSubject = useCallback((subjectId) => {
-    setSubjects((prev) => prev.filter((subject) => subject.id !== subjectId))
-    setTasks((prev) => prev.filter((task) => task.subjectId !== subjectId))
-    setEvents((prev) => prev.filter((event) => event.subjectId !== subjectId))
-    setSessions((prev) =>
-      prev.map((session) =>
+    setWorkspace((prev) => ({
+      ...prev,
+      subjects: prev.subjects.filter((subject) => subject.id !== subjectId),
+      tasks: prev.tasks.filter((task) => task.subjectId !== subjectId),
+      events: prev.events.filter((event) => event.subjectId !== subjectId),
+      sessions: prev.sessions.map((session) =>
         session.subjectId === subjectId ? { ...session, subjectId: null } : session,
       ),
-    )
+    }))
   }, [])
 
   // --- Task CRUD ---
@@ -113,13 +171,17 @@ export function StudyDataProvider({ children }) {
       completedAt: status === 'completed' ? getTodayISO() : null,
     }
 
-    setTasks((prev) => [newTask, ...prev])
+    setWorkspace((prev) => ({
+      ...prev,
+      tasks: [newTask, ...prev.tasks],
+    }))
     return newTask
   }, [])
 
   const updateTask = useCallback((taskId, updates) => {
-    setTasks((prev) =>
-      prev.map((task) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((task) => {
         if (task.id !== taskId) return task
         const nextStatus = updates.status || task.status
         return {
@@ -131,12 +193,13 @@ export function StudyDataProvider({ children }) {
               : null,
         }
       }),
-    )
+    }))
   }, [])
 
   const toggleTaskStatus = useCallback((taskId) => {
-    setTasks((prev) =>
-      prev.map((task) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((task) => {
         if (task.id !== taskId) return task
         const isCompleted = task.status === 'completed'
         return {
@@ -145,11 +208,14 @@ export function StudyDataProvider({ children }) {
           completedAt: isCompleted ? null : getTodayISO(),
         }
       }),
-    )
+    }))
   }, [])
 
   const deleteTask = useCallback((taskId) => {
-    setTasks((prev) => prev.filter((task) => task.id !== taskId))
+    setWorkspace((prev) => ({
+      ...prev,
+      tasks: prev.tasks.filter((task) => task.id !== taskId),
+    }))
   }, [])
 
   // --- Study Session CRUD ---
@@ -166,20 +232,27 @@ export function StudyDataProvider({ children }) {
       notes: sessionInput.notes?.trim() || '',
     }
 
-    setSessions((prev) => [newSession, ...prev])
+    setWorkspace((prev) => ({
+      ...prev,
+      sessions: [newSession, ...prev.sessions],
+    }))
     return newSession
   }, [])
 
   const updateSession = useCallback((sessionId, updates) => {
-    setSessions((prev) =>
-      prev.map((session) =>
+    setWorkspace((prev) => ({
+      ...prev,
+      sessions: prev.sessions.map((session) =>
         session.id === sessionId ? { ...session, ...updates } : session,
       ),
-    )
+    }))
   }, [])
 
   const deleteSession = useCallback((sessionId) => {
-    setSessions((prev) => prev.filter((session) => session.id !== sessionId))
+    setWorkspace((prev) => ({
+      ...prev,
+      sessions: prev.sessions.filter((session) => session.id !== sessionId),
+    }))
   }, [])
 
   // --- Calendar Event CRUD ---
@@ -196,29 +269,38 @@ export function StudyDataProvider({ children }) {
       notes: eventInput.notes?.trim() || '',
     }
 
-    setEvents((prev) => [newEvent, ...prev])
+    setWorkspace((prev) => ({
+      ...prev,
+      events: [newEvent, ...prev.events],
+    }))
     return newEvent
   }, [])
 
   const updateEvent = useCallback((eventId, updates) => {
-    setEvents((prev) =>
-      prev.map((event) =>
+    setWorkspace((prev) => ({
+      ...prev,
+      events: prev.events.map((event) =>
         event.id === eventId ? { ...event, ...updates } : event,
       ),
-    )
+    }))
   }, [])
 
   const deleteEvent = useCallback((eventId) => {
-    setEvents((prev) => prev.filter((event) => event.id !== eventId))
+    setWorkspace((prev) => ({
+      ...prev,
+      events: prev.events.filter((event) => event.id !== eventId),
+    }))
   }, [])
 
-  // --- Reset helper for frontend testing ---
+  // --- Reset helper for current user ---
   const resetDemoData = useCallback(() => {
-    setSubjects(mockSubjects)
-    setTasks(mockTasks)
-    setSessions(mockSessions)
-    setEvents(mockEvents)
-  }, [])
+    if (!activeUserId) return
+    const defaults = getDefaultDataForUser(activeUserId)
+    setWorkspace({
+      ownerId: activeUserId,
+      ...defaults,
+    })
+  }, [activeUserId])
 
   // --- Lookup & summary helpers ---
   const getSubjectById = useCallback(

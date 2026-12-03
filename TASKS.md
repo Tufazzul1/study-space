@@ -29,11 +29,11 @@
 ---
 
 ## Phase 2B: Login / Sign Up UI, Route Guards & Per-User Data Isolation
-- [ ] Refactor `StudyDataContext` to isolate all data strictly by active `userId` (`studyspace_data_<userId>_*`) so users never share or mix data
-- [ ] Build `ProtectedRoute` (redirect unauthenticated -> `/login`) and `PublicOnlyRoute` (redirect authenticated -> `/dashboard`)
-- [ ] Build **Login Page** (`/login`) UI with email/password validation, error feedback, and Demo Student option
-- [ ] Build **Sign Up Page** (`/register`) UI with name, email, major/level, password validation, and redirect to Dashboard
-- [ ] Prepare `services/authService.js` abstraction interface ready for Firebase Authentication
+- [x] Refactor `StudyDataContext` to isolate all data strictly by active `userId` (`studyspace_data_<userId>_*`) so users never share or mix data
+- [x] Build `ProtectedRoute` (redirect unauthenticated -> `/login`) and `PublicOnlyRoute` (redirect authenticated -> `/dashboard`)
+- [x] Build **Login Page** (`/login`) UI with email/password validation, password visibility toggle, error feedback, and Demo Student option
+- [x] Build **Sign Up Page** (`/register`) UI with full name, email, academic level/major, password & confirm password validation, and redirect to Dashboard
+- [x] Prepare `services/authService.js` abstraction interface ready for Firebase Authentication
 
 ---
 
@@ -45,19 +45,20 @@
 ---
 
 ## Phase 2D: Authenticated Student Dashboard & Workspace Pages
-- [ ] Build authenticated `AppLayout` with **dark navy sidebar**, top header bar, active route indicator, logout action, and responsive mobile drawer
-- [ ] Build **Student Dashboard** (`/dashboard`):
-  - [ ] AI Study Recommendations card
-  - [ ] Priority Tasks widget
-  - [ ] Study Session Timer widget
-  - [ ] Subject Progress Cards
-  - [ ] Tasks Progress & Study Streak tracker
-- [ ] Build **Subject Management** (`/subjects`) — Grid/list, color tags, progress, Add/Edit/Delete modal
-- [ ] Build **Study Task Management** (`/tasks`) — Filter by status/subject/priority, quick toggle, Add/Edit/Delete modal
+- [x] Build authenticated `AppLayout` with **dark navy sidebar**, top header bar (`Topbar` with notification bell & student profile), active route indicator, logout action, and responsive mobile drawer (`DarkSidebar`)
+- [x] Build **Student Dashboard** (`/dashboard`):
+  - [x] Welcome message with student name & quick actions
+  - [x] Overview stat cards (`Total Subjects`, `Pending Tasks`, `Completed Tasks`, `Study Hours`)
+  - [x] Priority Tasks widget (`PriorityTasksCard`)
+  - [x] My Subjects overview with progress bars (`SubjectsOverviewCard`)
+  - [x] Quick Study Timer widget (`QuickTimerCard`)
+  - *(Note: Calendar & Study Streak / Weekly Study Summary are assigned to teammate)*
+- [x] Build **Subject Management** (`/subjects`) — Subject cards with color tags, target hours, progress, search, Add/Edit/Delete modals
+- [x] Build **Study Task Management** (`/tasks`) — Filters (`All`, `Pending`, `Completed`, `Today`), search/subject filter, quick completion toggle, Add/Edit/Delete modals
 - [ ] Build **Study Session Tracking** (`/sessions`) — Full Pomodoro & Stopwatch timer, manual session log modal, session history
-- [ ] Build **Progress Analytics** (`/analytics`) — Install Recharts; weekly study hours chart, subject breakdown chart, streak & completion insights
-- [ ] Build **Calendar & Scheduling** (`/calendar`) — Monthly/weekly calendar, deadlines/exams/study blocks, Add/Edit event modal
-- [ ] Build **Profile & Settings** (`/profile`) — Student profile info, study goals, Pomodoro defaults, notification preferences
+- [ ] Build **Progress Analytics** (`/analytics`) — Install Recharts; weekly study hours chart, subject breakdown chart, completion insights
+- [ ] **Calendar & Scheduling** (`/calendar`) — *Assigned to teammate*
+- [ ] **Profile & Settings** (`/profile`) — Student profile info, study goals, Pomodoro defaults, notification preferences
 - [ ] Complete responsive QA across Mobile (`375px`), Tablet (`768px`), and Desktop (`1280px+`)
 
 ---

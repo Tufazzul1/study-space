@@ -4,6 +4,33 @@ All notable changes to the **Study Space** project will be documented in this fi
 
 ## [Unreleased]
 
+### Added — 2026-12-03 (Phase 2D Part 1: Authenticated Layout, Dashboard, Subjects & Tasks)
+- Added reusable UI primitives in `frontend/src/components/common/` & `frontend/src/utils/`:
+  - `Card.jsx`, `ProgressBar.jsx`, `Modal.jsx`, `ConfirmDialog.jsx`, `EmptyState.jsx`, `Avatar.jsx`, and `subjectColors.js`.
+- Built the authenticated workspace layout in `frontend/src/components/layout/`:
+  - `DarkSidebar.jsx` (dark navy `#0F172A` sidebar with Study Space logo, navigation links for Dashboard, Subjects, Tasks, Study Sessions, Analytics, Calendar, Profile, Sign Out action, and mobile slide-over drawer).
+  - `Topbar.jsx` (responsive header with mobile drawer toggle, dynamic page title, study reminders notification popover, and student profile chip).
+  - `AppLayout.jsx`.
+- Built Student Dashboard widgets & page:
+  - `StatCard.jsx`, `PriorityTasksCard.jsx`, `SubjectsOverviewCard.jsx`, `QuickTimerCard.jsx` (interactive Pomodoro countdown with subject selector & Save Session integration), and `DashboardPage.jsx` (`frontend/src/pages/app/DashboardPage.jsx`).
+  - Left teammate-assigned **Calendar** and **Study Streak / Weekly Study Summary** features untouched.
+- Built **Subjects Page** (`frontend/src/pages/app/SubjectsPage.jsx`) with `SubjectCard.jsx`, `SubjectFormModal.jsx` (Add/Edit), search, and delete confirmation.
+- Built **Tasks Page** (`frontend/src/pages/app/TasksPage.jsx`) with `TaskFilters.jsx` (`All`, `Pending`, `Completed`, `Today`, search, subject filter), `TaskItem.jsx` (quick completion toggle, priority & status badges), `TaskFormModal.jsx` (Add/Edit), and delete confirmation.
+- Updated `frontend/src/routes/AppRoutes.jsx` to mount `DashboardPage`, `SubjectsPage`, `TasksPage`, and clean workspace placeholders for `/sessions`, `/analytics`, `/calendar`, and `/profile` inside `AppLayout`.
+- Verified `oxlint` (0 warnings, 0 errors across 63 files), `vite build`, and HTTP 200 across all workspace routes.
+
+### Added & Changed — 2026-12-03 (Phase 2B: Login & Sign Up UI, Route Guards & Data Isolation)
+- Created reusable form and layout components:
+  - `frontend/src/components/common/FormInput.jsx` (supports icons, validation errors, hints, and built-in password visibility toggle).
+  - `frontend/src/components/common/FormSelect.jsx` & `frontend/src/components/common/Alert.jsx`.
+  - `frontend/src/components/layout/AuthLayout.jsx` (responsive SaaS split-screen auth wrapper with Back to Home link and account-switch links).
+- Enhanced `frontend/src/utils/validators.js` for explicit confirm-password validation.
+- Refactored `frontend/src/context/StudyDataContext.jsx` using a user-keyed `ScopedStudyDataProvider` so subjects, tasks, study sessions, and calendar events are strictly isolated per `user.id` in `localStorage` (`studyspace_data_<userId>_*`).
+- Created `frontend/src/pages/public/LoginPage.jsx` and `frontend/src/pages/public/RegisterPage.jsx`.
+- Created `frontend/src/routes/ProtectedRoute.jsx` and `frontend/src/routes/PublicOnlyRoute.jsx`, and wired `/login`, `/register`, and a temporary protected `/dashboard` placeholder in `frontend/src/routes/AppRoutes.jsx`.
+- Prepared `frontend/src/services/authService.js` stub for future Firebase Authentication integration.
+- Verified `oxlint` (0 warnings, 0 errors across 41 files), `vite build`, and HTTP 200 across `/`, `/login`, `/register`, and `/dashboard`.
+
 ### Added — 2026-12-03 (Phase 2A: Public Landing Page)
 - Added subtle ambient float animations in `frontend/src/index.css`.
 - Built reusable common UI components in `frontend/src/components/common/`:

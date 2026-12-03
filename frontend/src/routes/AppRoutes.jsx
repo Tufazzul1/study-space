@@ -1,30 +1,30 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Wrench } from 'lucide-react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { BrandLogo } from '../components/common/BrandLogo'
 import { Button } from '../components/common/Button'
+import { EmptyState } from '../components/common/EmptyState'
+import { AppLayout } from '../components/layout/AppLayout'
+import { DashboardPage } from '../pages/app/DashboardPage'
+import { SubjectsPage } from '../pages/app/SubjectsPage'
+import { TasksPage } from '../pages/app/TasksPage'
 import { LandingPage } from '../pages/public/LandingPage'
+import { LoginPage } from '../pages/public/LoginPage'
+import { RegisterPage } from '../pages/public/RegisterPage'
+import { ProtectedRoute } from './ProtectedRoute'
+import { PublicOnlyRoute } from './PublicOnlyRoute'
 
-function AuthRoutePlaceholder({ title, description, alternateLabel, alternateTo }) {
+function WorkspaceSectionPlaceholder({ title, description }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="mb-5 flex justify-center">
-          <BrandLogo />
-        </div>
-        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
-        <p className="mt-2 text-sm text-slate-600">{description}</p>
-
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Button to="/" variant="outline" size="sm">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Home
-          </Button>
-          <Button to={alternateTo} variant="primary" size="sm">
-            {alternateLabel}
-          </Button>
-        </div>
-      </div>
-    </main>
+    <EmptyState
+      icon={Wrench}
+      title={title}
+      description={description}
+      action={
+        <Button to="/dashboard" variant="outline" size="sm">
+          <ArrowLeft className="h-4 w-4" />
+          Back to Dashboard
+        </Button>
+      }
+    />
   )
 }
 
@@ -32,28 +32,56 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route
-        path="/login"
-        element={
-          <AuthRoutePlaceholder
-            title="Student Login"
-            description="Login UI and authentication flow will be built in the next step."
-            alternateLabel="Go to Sign Up"
-            alternateTo="/register"
+
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/subjects" element={<SubjectsPage />} />
+          <Route path="/tasks" element={<TasksPage />} />
+          <Route
+            path="/sessions"
+            element={
+              <WorkspaceSectionPlaceholder
+                title="Study Sessions"
+                description="Full Pomodoro, stopwatch, and session history page will be added in an upcoming phase."
+              />
+            }
           />
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          <AuthRoutePlaceholder
-            title="Create Your Study Space"
-            description="Sign Up UI and registration flow will be built in the next step."
-            alternateLabel="Go to Login"
-            alternateTo="/login"
+          <Route
+            path="/analytics"
+            element={
+              <WorkspaceSectionPlaceholder
+                title="Progress Analytics"
+                description="Analytics and teammate-owned Study Streak / Weekly Summary modules connect here."
+              />
+            }
           />
-        }
-      />
+          <Route
+            path="/calendar"
+            element={
+              <WorkspaceSectionPlaceholder
+                title="Calendar & Scheduling"
+                description="Reserved for the teammate-managed Calendar component."
+              />
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <WorkspaceSectionPlaceholder
+                title="Profile & Settings"
+                description="Student profile and study preferences page will be added in an upcoming phase."
+              />
+            }
+          />
+        </Route>
+      </Route>
+
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

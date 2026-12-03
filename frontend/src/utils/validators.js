@@ -34,8 +34,12 @@ export function validateRegisterForm({
     errors.name = 'Name must be at least 2 characters.'
   }
 
-  if (confirmPassword !== undefined && confirmPassword !== password) {
-    errors.confirmPassword = 'Passwords do not match.'
+  if (confirmPassword !== undefined) {
+    if (!confirmPassword.trim()) {
+      errors.confirmPassword = 'Please confirm your password.'
+    } else if (confirmPassword !== password) {
+      errors.confirmPassword = 'Passwords do not match.'
+    }
   }
 
   return errors
