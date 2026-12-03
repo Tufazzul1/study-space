@@ -3,7 +3,9 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { Button } from '../components/common/Button'
 import { EmptyState } from '../components/common/EmptyState'
 import { AppLayout } from '../components/layout/AppLayout'
+import { CalendarPage } from '../pages/app/CalendarPage'
 import { DashboardPage } from '../pages/app/DashboardPage'
+import { SessionsPage } from '../pages/app/SessionsPage'
 import { SubjectsPage } from '../pages/app/SubjectsPage'
 import { TasksPage } from '../pages/app/TasksPage'
 import { LandingPage } from '../pages/public/LandingPage'
@@ -43,15 +45,7 @@ export function AppRoutes() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/subjects" element={<SubjectsPage />} />
           <Route path="/tasks" element={<TasksPage />} />
-          <Route
-            path="/sessions"
-            element={
-              <WorkspaceSectionPlaceholder
-                title="Study Sessions"
-                description="Full Pomodoro, stopwatch, and session history page will be added in an upcoming phase."
-              />
-            }
-          />
+          <Route path="/sessions" element={<SessionsPage />} />
           <Route
             path="/analytics"
             element={
@@ -61,15 +55,7 @@ export function AppRoutes() {
               />
             }
           />
-          <Route
-            path="/calendar"
-            element={
-              <WorkspaceSectionPlaceholder
-                title="Calendar & Scheduling"
-                description="Reserved for the teammate-managed Calendar component."
-              />
-            }
-          />
+          <Route path="/calendar" element={<CalendarPage />} />
           <Route
             path="/profile"
             element={
